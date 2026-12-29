@@ -1,0 +1,1 @@
+[LineageOS 24.0 for x86_64 PCs](https://github.com/mateusseiboth/android_device_pc_x86_64) · [Downloads](https://github.com/mateusseiboth/android_device_pc_x86_64#download) · [Issues](https://github.com/mateusseiboth/android_device_pc_x86_64/issues) · [Apache License 2.0](https://github.com/mateusseiboth/android_device_pc_x86_64/blob/lineage-24.0/LICENSE)
