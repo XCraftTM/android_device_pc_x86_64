@@ -130,7 +130,7 @@ case $status in
 0 | 124) ;;
 *)
     for feature in level version; do
-        mount -o bind,ro /vendor/etc/pc-no-vulkan.xml /vendor/etc/permissions/android.hardware.vulkan.$feature.xml
+        /vendor/bin/pc-bind.sh /vendor/etc/pc-no-vulkan.xml /vendor/etc/permissions/android.hardware.vulkan.$feature.xml
     done
     ;;
 esac

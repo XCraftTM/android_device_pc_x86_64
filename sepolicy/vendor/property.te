@@ -67,3 +67,20 @@ set_prop(pc_radios, vendor_pc_wifi_prop)
 # Individual internal battery readings published by the Health HAL.
 vendor_restricted_prop(vendor_pc_battery_prop)
 get_prop(system_app, vendor_pc_battery_prop)
+
+# Set by hand as root (setprop): persist.vendor.pc.tcp_bbr (init.pc.tuning.rc), persist.vendor.pc.mem_sleep
+# (pc-wakeup.sh), persist.vendor.pc.audio.period_* (pc-audio.sh) and persist.vendor.pc.*fw.download (the firmware
+# scripts). Without a type of their own they were vendor_default_prop, which only init and vendor_init may set.
+vendor_internal_prop(vendor_pc_tuning_prop)
+
+# Bind requests for init (pc-bind.sh, rootdir/pc-bind.rc): vendor.pc.bind.src, .dst and init's answer .done.
+vendor_internal_prop(vendor_pc_bind_prop)
+
+# ctl.stop and ctl.start of vendor.audio-hal-aidl from pc-audio.sh, and of vendor.pc_pm_trace_clock from pc-wakeup.sh.
+vendor_internal_prop(ctl_vendor_pc_audio_hal_prop)
+vendor_internal_prop(ctl_vendor_pc_wakeup_prop)
+
+# /dev/rfkill (pc-drivers.sh, pc-radio-keys) and the files our scripts keep in /dev (pc-init's module list, the
+# firmware scripts' markers, pc-usb-lock's state, the bind lock).
+type rfkill_device, dev_type;
+type pc_runtime_dev_file, dev_type;

@@ -153,12 +153,12 @@ unpack() {
 }
 
 # One try: $1 (name), $2 (URL), $3 (sha256), $4 (from, may be empty). 0 when the file is stored. A ZIP archive is
-# downloaded to /data/local/tmp (an MT7927 driver is 24 MB, more than /metadata should hold) and removed afterwards.
+# downloaded to /data/vendor/pc-firmware-tmp (an MT7927 driver is 24 MB, more than /metadata should hold) and removed afterwards.
 fetch() {
     tmp=$(mktemp "$store/$1.XXXXXX") || { note "cannot write $store"; return 1; }
     download_to=$tmp
     if [ -n "$4" ]; then
-        download_to=$(mktemp /data/local/tmp/pc-bt-firmware.XXXXXX) || { note "cannot write /data/local/tmp"; rm -f "$tmp"; return 1; }
+        download_to=$(mktemp /data/vendor/pc-firmware-tmp/pc-bt-firmware.XXXXXX) || { note "cannot write /data/vendor/pc-firmware-tmp"; rm -f "$tmp"; return 1; }
     fi
     mirror=$(mirror_of "$2")
     got=
@@ -197,7 +197,7 @@ download() {
 # Binds the stored file $1 over the placeholder at $3 (path under /vendor/firmware), then re-enumerates the controller
 # $2 once per boot.
 install() {
-    is_bound "$3" || mount -o bind,ro "$store/$1" "$target/$3" || { note "$1: cannot bind it"; return 1; }
+    is_bound "$3" || /vendor/bin/pc-bind.sh "$store/$1" "$target/$3" || { note "$1: cannot bind it"; return 1; }
     marker=/dev/pc-bt-firmware-$(echo "$2" | tr : -)
     [ -e "$marker" ] && return 0
     case "$2" in

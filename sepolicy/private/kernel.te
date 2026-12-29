@@ -1,0 +1,4 @@
+# The kernel runs our module loader, /vendor/bin/pc-modprobe.sh (init.pc.rc, sepolicy/vendor/pc_modprobe.te), as a
+# usermode helper for drivers that load helpers by name. A core domain may not run a vendor file unless it carries
+# this exception; /system and /vendor ship as one image on this PC.
+typeattribute kernel system_executes_vendor_violators;

@@ -74,3 +74,39 @@
 
 # USB HAL (usb/hal), in AOSP's domain for the USB HAL (rw on sysfs_typec, uevents).
 /(vendor|system/vendor)/bin/hw/android\.hardware\.usb-service\.pc u:object_r:hal_usb_default_exec:s0
+
+# The boot scripts init runs (rootdir/, wifi/, usblock/), each in its domain (pc_<name>.te). init runs them directly,
+# not through /system/bin/sh: a vendor domain may only be entered from a vendor file.
+/(vendor|system/vendor)/bin/pc-drivers\.sh u:object_r:pc_drivers_exec:s0
+/(vendor|system/vendor)/bin/pc-slow-modules\.sh u:object_r:pc_drivers_exec:s0
+/(vendor|system/vendor)/bin/pc-wifi-features\.sh u:object_r:pc_drivers_exec:s0
+/(vendor|system/vendor)/bin/pc-camera\.sh u:object_r:pc_drivers_exec:s0
+/(vendor|system/vendor)/bin/pc-modprobe\.sh u:object_r:pc_modprobe_exec:s0
+/(vendor|system/vendor)/bin/pc-gpu-power\.sh u:object_r:pc_gpu_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-opengles\.sh u:object_r:pc_gpu_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-gpu-clock\.sh u:object_r:pc_gpu_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-audio\.sh u:object_r:pc_audio_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-bt-firmware\.sh u:object_r:pc_firmware_fetch_exec:s0
+/(vendor|system/vendor)/bin/pc-touch-firmware\.sh u:object_r:pc_firmware_fetch_exec:s0
+/(vendor|system/vendor)/bin/pc-ish-firmware\.sh u:object_r:pc_firmware_fetch_exec:s0
+/(vendor|system/vendor)/bin/pc-b43-firmware\.sh u:object_r:pc_firmware_fetch_exec:s0
+/(vendor|system/vendor)/bin/pc-facetimehd-firmware\.sh u:object_r:pc_firmware_fetch_exec:s0
+/(vendor|system/vendor)/bin/pc-facetimehd\.sh u:object_r:pc_firmware_fetch_exec:s0
+/(vendor|system/vendor)/bin/pc-crypto\.sh u:object_r:pc_crypto_exec:s0
+/(vendor|system/vendor)/bin/pc-wakeup\.sh u:object_r:pc_wakeup_exec:s0
+/(vendor|system/vendor)/bin/pc-usb-lock\.sh u:object_r:pc_usb_lock_exec:s0
+/(vendor|system/vendor)/bin/pc-bootlog\.sh u:object_r:pc_bootlog_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-tablet\.sh u:object_r:pc_framework_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-headless-apps\.sh u:object_r:pc_framework_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-google-services-data\.sh u:object_r:pc_framework_setup_exec:s0
+/(vendor|system/vendor)/bin/pc-clock-data\.sh u:object_r:pc_framework_setup_exec:s0
+
+# /dev/rfkill, and the files our scripts keep in /dev (pc-bind.rc relabels the ones pc-init made before the policy).
+/dev/rfkill u:object_r:rfkill_device:s0
+/dev/pc-modules\.byname u:object_r:pc_runtime_dev_file:s0
+/dev/pc-bind(/.*)? u:object_r:pc_runtime_dev_file:s0
+/dev/pc-usb-lock(/.*)? u:object_r:pc_runtime_dev_file:s0
+
+# Firmware downloaded on the person's PC (pc_firmware_fetch.te), and its temporary folder.
+/metadata/pc-firmware(/.*)? u:object_r:pc_firmware_metadata_file:s0
+/data/vendor/pc-firmware-tmp(/.*)? u:object_r:pc_firmware_tmp_file:s0

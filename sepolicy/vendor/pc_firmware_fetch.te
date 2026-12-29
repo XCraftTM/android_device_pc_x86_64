@@ -1,0 +1,63 @@
+# The firmware that is not ours to ship (rootdir/): pc-bt-firmware.sh, pc-touch-firmware.sh, pc-ish-firmware.sh,
+# pc-b43-firmware.sh and pc-facetimehd-firmware.sh download it once the network is up and not metered, keep it in
+# /metadata/pc-firmware, and at every boot (and pc-facetimehd.sh for the camera) ask init to bind it under
+# /vendor/firmware (pc-bind.sh, rootdir/pc-bind.rc), then load or bind the driver again.
+type pc_firmware_fetch, domain;
+type pc_firmware_fetch_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(pc_firmware_fetch)
+net_domain(pc_firmware_fetch)
+
+# curl, unzip and dumpsys live in /system. This PC ships /system and /vendor as one image, so the Treble reason for
+# keeping vendor code off system programs does not apply; the attribute lifts that neverallow for this domain only.
+typeattribute pc_firmware_fetch vendor_executes_system_violators;
+allow pc_firmware_fetch { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec system_file }:file rx_file_perms;
+allow pc_firmware_fetch vendor_file:file rx_file_perms;
+allow pc_firmware_fetch kmsg_device:chr_file w_file_perms;
+# curl's CA folder (/system/etc/security/cacerts).
+r_dir_file(pc_firmware_fetch, system_security_cacerts_file)
+
+# dumpsys connectivity: is the default network validated and not metered. system_server writes the dump to our pipe.
+binder_use(pc_firmware_fetch)
+allow pc_firmware_fetch connectivity_service:service_manager find;
+allow system_server pc_firmware_fetch:fd use;
+allow system_server pc_firmware_fetch:fifo_file { write getattr };
+
+# The downloads and the converted files: /metadata/pc-firmware. Folders made by an older build carry metadata_file
+# until pc-bind.rc relabels them.
+type pc_firmware_metadata_file, file_type;
+type_transition pc_firmware_fetch metadata_file:dir pc_firmware_metadata_file "pc-firmware";
+allow pc_firmware_fetch metadata_file:dir rw_dir_perms;
+allow pc_firmware_fetch metadata_file:file r_file_perms;
+allow pc_firmware_fetch pc_firmware_metadata_file:dir create_dir_perms;
+allow pc_firmware_fetch pc_firmware_metadata_file:file create_file_perms;
+# The kernel reads them through the bind under /vendor/firmware.
+allow kernel pc_firmware_metadata_file:dir search;
+allow kernel pc_firmware_metadata_file:file r_file_perms;
+
+# Large downloads go to /data/vendor/pc-firmware-tmp (init.pc.rc makes it), not /data/local/tmp (shell data, which
+# vendor code may not write).
+type pc_firmware_tmp_file, file_type, data_file_type;
+allow pc_firmware_fetch vendor_data_file:dir search;
+allow pc_firmware_fetch pc_firmware_tmp_file:dir create_dir_perms;
+allow pc_firmware_fetch pc_firmware_tmp_file:file create_file_perms;
+
+# The marker files in /dev (pc-bt-firmware-<id>, pc-ish-firmware-done, pc-touch-firmware-done) and the bind lock.
+type_transition pc_firmware_fetch device:file pc_runtime_dev_file;
+type_transition pc_firmware_fetch device:dir pc_runtime_dev_file;
+allow pc_firmware_fetch device:dir { search write add_name remove_name };
+allow pc_firmware_fetch pc_runtime_dev_file:dir create_dir_perms;
+allow pc_firmware_fetch pc_runtime_dev_file:file create_file_perms;
+
+# Finding the hardware (/sys/bus/usb, serial, ishtp, i2c, pci, bcma, ssb, dmi) and binding the driver again.
+r_dir_file(pc_firmware_fetch, sysfs)
+r_dir_file(pc_firmware_fetch, sysfs_usb)
+allow pc_firmware_fetch sysfs:file w_file_perms;
+allow pc_firmware_fetch self:capability sys_module;
+allow pc_firmware_fetch vendor_file:system module_load;
+allow pc_firmware_fetch proc_cmdline:file r_file_perms;
+
+# The download switches (persist.vendor.pc.*fw.download), the camera's download state for Diagnostics, the bind
+# requests for init.
+get_prop(pc_firmware_fetch, vendor_pc_tuning_prop)
+set_prop(pc_firmware_fetch, vendor_pc_facetimehd_prop)
+set_prop(pc_firmware_fetch, vendor_pc_bind_prop)

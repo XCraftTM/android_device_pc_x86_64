@@ -1,0 +1,17 @@
+# pc-usb-lock.sh (usblock/): while the screen is locked, root hubs only authorize devices on internal ports and
+# devices plugged in now stay unauthorized; on unlock they are let in. It keeps each hub's old authorized_default in
+# /dev/pc-usb-lock.
+type pc_usb_lock, domain;
+type pc_usb_lock_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(pc_usb_lock)
+
+allow pc_usb_lock { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec }:file rx_file_perms;
+allow pc_usb_lock kmsg_device:chr_file w_file_perms;
+# /sys/bus/usb/devices: authorized_default, authorized, descriptors. The links point into plain sysfs.
+r_dir_file(pc_usb_lock, sysfs_usb)
+r_dir_file(pc_usb_lock, sysfs)
+allow pc_usb_lock { sysfs_usb sysfs }:file w_file_perms;
+type_transition pc_usb_lock device:dir pc_runtime_dev_file;
+allow pc_usb_lock device:dir { search write add_name remove_name };
+allow pc_usb_lock pc_runtime_dev_file:dir create_dir_perms;
+allow pc_usb_lock pc_runtime_dev_file:file create_file_perms;

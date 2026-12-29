@@ -7,3 +7,6 @@
 # The CPU list ARM apps read as /proc/cpuinfo (rootdir/pc-arm-cpuinfo.sh, pc_arm_cpuinfo.te).
 /(system_ext|system/system_ext)/bin/pc-arm-cpuinfo\.sh    u:object_r:pc_arm_cpuinfo_exec:s0
 /dev/pc-arm-cpuinfo(/.*)?    u:object_r:pc_arm_cpuinfo_file:s0
+
+# The boot logs in the install folder (pc_logsave.te, sepolicy/public).
+/metadata/pc-logs(/.*)?    u:object_r:pc_logs_metadata_file:s0

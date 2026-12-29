@@ -33,3 +33,8 @@ system_restricted_prop(pc_wifi_settings_prop)
 # USB protection while locked (usblock/): persist.sys.pc.usb_lock.enabled set by Settings > Security,
 # sys.pc.usb_lock.locked set by PcUsbLock (system uid); both read by init (pc-usb-lock.rc).
 system_restricted_prop(pc_usb_lock_prop)
+
+# The boot logs in the install folder (/metadata/pc-logs): pc-bootlog.sh turns the folders over and pc-wakeup.sh
+# writes the sleep trace's report (vendor), logcat writes into them (pc_logsave) and Diagnostics reads them. A type
+# both policies name, so it is public.
+type pc_logs_metadata_file, file_type;

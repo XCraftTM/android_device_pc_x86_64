@@ -1,0 +1,18 @@
+# pc-crypto.sh (rootdir/): says whether /data is encrypted on this boot (the ext4 encrypt feature through tune2fs -l,
+# or f2fs's features in sysfs, and /metadata/pc-encrypt), for ro.crypto.state and ro.crypto.type (init.pc.rc).
+type pc_crypto, domain;
+type pc_crypto_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(pc_crypto)
+
+allow pc_crypto { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec }:file rx_file_perms;
+allow pc_crypto kmsg_device:chr_file w_file_perms;
+# Not covered: tune2fs -l on the data partition. The data partition is a plain block_device here, which only init,
+# the kernel and recovery may open (domain.te neverallow), so under enforcing the ext4 check reads nothing and
+# /data counts as not encrypted. The fix is for pc-init, which mounts /data before Android, to pass the answer as a
+# ramdisk property (as it does for ro.pc.ksu) and for this script to read it (plan: selinux-enforcing-plan.md).
+r_dir_file(pc_crypto, sysfs)
+allow pc_crypto metadata_file:dir search;
+allow pc_crypto metadata_file:file r_file_perms;
+allow pc_crypto block_device:dir search;
+allow pc_crypto { system_data_root_file system_data_file unencrypted_data_file }:dir getattr;
+set_prop(pc_crypto, vendor_pc_crypto_prop)

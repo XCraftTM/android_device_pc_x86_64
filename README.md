@@ -4399,6 +4399,35 @@ While VRR is on, `drm_hwcomposer` gives SurfaceFlinger vsync events at the mode'
 the mode and kept hardware vsync on, so the vsync thread woke at every vblank. Check: `dumpsys SurfaceFlinger` shows
 `hwVsyncState=Disabled` while the screen stands still.
 
+## SELinux
+
+The image boots with `androidboot.selinux=permissive` (`iso/build_iso.py`, `iso/run_vm.sh`). The policy is being
+completed for an enforcing build; until then a denial is only logged. What the policy already covers:
+
+- **Boot scripts.** init runs every script of `rootdir/`, `wifi/` and `usblock/` directly (`/vendor/bin/pc-drivers.sh`,
+  not `/system/bin/sh /vendor/bin/pc-drivers.sh`): an enforcing init only starts a service whose file leads into a
+  domain of its own, and a vendor domain may only be entered from a vendor file. Each script has its domain in
+  `sepolicy/vendor` (`pc_drivers`, `pc_gpu_setup`, `pc_audio_setup`, `pc_firmware_fetch`, `pc_crypto`, `pc_wakeup`,
+  `pc_usb_lock`, `pc_bootlog_setup`, `pc_framework_setup`, `pc_modprobe`). The scripts that call `/system` programs
+  (`curl`, `cmd`, `settings`, `pm`) carry AOSP's `vendor_executes_system_violators`: `/system` and `/vendor` ship as one
+  image here, so the Treble reason against it does not apply.
+- **Binds over /vendor files.** Only init may mount over `/vendor` and `/system` files. The scripts that lay a file
+  over one (the Vulkan and Wi-Fi feature files, the portrait webcam configuration, downloaded firmware) call
+  `/vendor/bin/pc-bind.sh SRC DST`, which sets `vendor.pc.bind.src` and `vendor.pc.bind.dst`; `rootdir/pc-bind.rc`
+  (system_ext, so it runs as init and not vendor_init) binds and answers in `vendor.pc.bind.done`. init also mounts
+  debugfs there.
+- **Boot logs.** `pc_bootlog` and `pc_medialog` run as `pc_logsave` (`seclabel`), a platform domain that may read the
+  logs; `/metadata/pc-logs` is `pc_logs_metadata_file`, which Diagnostics may read. Downloaded firmware lives in
+  `/metadata/pc-firmware` (`pc_firmware_metadata_file`) and large downloads go to `/data/vendor/pc-firmware-tmp`.
+- **Properties.** `vendor.pc.guest`, `vendor.pc.wifi.{p2p,passpoint,nan}`, `persist.vendor.pc.sensors.iio_buffer` and
+  the hand-set `persist.vendor.pc.*` switches have types of their own (`vendor_default_prop` may only be set by init).
+  The sleep trace's clock service is `vendor.pc_pm_trace_clock` and pc-audio.sh restarts the audio HAL with
+  `ctl.stop`/`ctl.start`, because vendor policy may only name `ctl.start$vendor.` and `ctl.stop$vendor.`.
+
+Still permissive domains: `fwupd`, `pc_disksd`, `pc_installd`, `pc_containerd`, `pc_sharesd`, `pc_rootd`,
+`pc_adblock_apply` (they mount file systems, which AOSP reserves to init and vold, or bind over `/system`). The work
+left and the test list are in the enforcing plan kept with the release notes.
+
 ## To do
 
 Not started, in rough order:

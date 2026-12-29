@@ -1,3 +1,4 @@
+#!/system/bin/sh
 # Only the power button, the lid, keyboards wake the PC from sleep (init.pc.rc,
 # once the boot completed and every driver bound). A touchpad, a touch screen or a sensor hub that sends
 # events while the PC goes to sleep wakes it again at once (a Dell Latitude 7490's touchpad did; a PC that
@@ -31,7 +32,7 @@ set_mem_sleep() {
 # for the line and for the devices) and report_pm_trace writes it beside the hung boot's logs.
 # What it costs while on: devices suspend one after another (no async suspend), so sleep and wake take longer, and the
 # RTC holds the hash instead of the time. The clock then does not count the time spent asleep (kernel patch 0053
-# keeps it from jumping), so pc_pm_trace_clock asks for the network time after each wake; with automatic time on,
+# keeps it from jumping), so vendor.pc_pm_trace_clock asks for the network time after each wake; with automatic time on,
 # Android sets the clock and writes it back into the RTC. Without a network, or with automatic time off, the clock
 # stays behind, and another system on the PC reads a wrong time from the RTC until it syncs: hence off by default.
 LOGS=/metadata/pc-logs
@@ -46,11 +47,11 @@ set_pm_trace() {
     rm -f "$mark"
     [ $on = 1 ] && echo "pm_trace on since $(date) (uptime $(cut -d' ' -f1 /proc/uptime) s)" > "$mark" &&
         share_file "$mark"
-    setprop ctl.$clock pc_pm_trace_clock
+    setprop ctl.$clock vendor.pc_pm_trace_clock
 }
 [ "$1" = pm_trace ] && { set_pm_trace; exit 0; }
 
-# pc_pm_trace_clock (init.pc.rc): after each wake with the trace on the kernel logs "Possible incorrect RTC due to
+# vendor.pc_pm_trace_clock (init.pc.rc): after each wake with the trace on the kernel logs "Possible incorrect RTC due to
 # pm_trace". The time is then asked from the network (NetworkTimeUpdateService's force_refresh, every 30 s for
 # 10 minutes while there is no network); the time detector sets the clock from it and Android writes it into the RTC.
 # One request at a time: a PC that wakes for a few seconds every few minutes would start one per wake.

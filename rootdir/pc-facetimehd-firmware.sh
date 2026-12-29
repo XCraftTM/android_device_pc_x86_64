@@ -99,7 +99,7 @@ done
 setprop vendor.pc.facetimehd.reason ""
 state downloading
 note "started (date: $(date))"
-work=$(mktemp -d /data/local/tmp/facetimehd.XXXXXX) || fail storage "cannot make a work folder in /data/local/tmp"
+work=$(mktemp -d /data/vendor/pc-firmware-tmp/facetimehd.XXXXXX) || fail storage "cannot make a work folder in /data/vendor/pc-firmware-tmp"
 cd "$work" || fail storage "cannot enter $work"
 
 fetch_chunk $DRV_RANGE1 chunk1

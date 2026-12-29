@@ -1,0 +1,17 @@
+# pc_bootlog and pc_medialog (rootdir/init.pc.rc): logcat into the boot's log folder (/metadata/pc-logs/boot-1),
+# from early on. They run /system/bin/sh -c "umask 027; exec logcat ...", so the domain is entered from the shell
+# (seclabel u:r:pc_logsave:s0) and is a core domain, which may read the logs.
+type pc_logsave, domain, coredomain;
+domain_trans(init, shell_exec, pc_logsave)
+
+allow pc_logsave shell_exec:file rx_file_perms;
+allow pc_logsave logcat_exec:file rx_file_perms;
+read_logd(pc_logsave)
+allow pc_logsave kernel:system syslog_read;
+allow pc_logsave metadata_file:dir search;
+allow pc_logsave pc_logs_metadata_file:dir rw_dir_perms;
+allow pc_logsave pc_logs_metadata_file:file create_file_perms;
+
+# Diagnostics (system_app) zips the logs of the last boots.
+allow system_app metadata_file:dir search;
+r_dir_file(system_app, pc_logs_metadata_file)

@@ -1,0 +1,18 @@
+# Binds for the boot scripts (rootdir/pc-bind.sh): only init may mount over /vendor and /system files under SELinux,
+# so the scripts name the source and the target and init binds. A system_ext file: commands in /vendor's .rc files run
+# as vendor_init, which may not mount there either.
+on early-init
+    mkdir /dev/pc-bind 0700 root root
+    # pc-init writes its module list before the policy is loaded.
+    restorecon /dev/pc-modules.byname
+
+on init
+    # vga_switcheroo and nouveau's pstate (pc-gpu-power.sh, pc-gpu-clock.sh) are in debugfs, which only init may mount.
+    mount debugfs debugfs /sys/kernel/debug
+    # Folders that older builds made before they had a label of their own.
+    restorecon_recursive /metadata/pc-firmware
+    restorecon_recursive /metadata/pc-logs
+
+on property:vendor.pc.bind.dst=*
+    mount none ${vendor.pc.bind.src} ${vendor.pc.bind.dst} bind
+    setprop vendor.pc.bind.done ${vendor.pc.bind.dst}

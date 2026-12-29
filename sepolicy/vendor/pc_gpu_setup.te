@@ -1,0 +1,33 @@
+# pc-gpu-power.sh, pc-opengles.sh and pc-gpu-clock.sh (rootdir/): the discrete GPU of a hybrid laptop off when it
+# drives nothing (vga_switcheroo in debugfs, a MacBook's gmux), the render node of the GPU that drives the panel,
+# the OpenGL ES version from pc-gles-probe, and NVIDIA reclocking through nouveau's pstate file in debugfs.
+# init mounts debugfs (rootdir/pc-bind.rc): only init may mount it (domain.te neverallow).
+type pc_gpu_setup, domain;
+type pc_gpu_setup_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(pc_gpu_setup)
+
+allow pc_gpu_setup { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec }:file rx_file_perms;
+allow pc_gpu_setup vendor_file:file rx_file_perms;
+allow pc_gpu_setup kmsg_device:chr_file w_file_perms;
+allow pc_gpu_setup proc_cmdline:file r_file_perms;
+
+# /sys/class/drm (connectors' status, render nodes), /sys/bus/pci (class, driver), batteries, apple-gmux.
+r_dir_file(pc_gpu_setup, sysfs)
+allow pc_gpu_setup sysfs:file w_file_perms;
+r_dir_file(pc_gpu_setup, sysfs_batteryinfo)
+
+# vga_switcheroo's switch and nouveau's pstate (debugfs, which our builds leave unrestricted: no shipping API level).
+r_dir_file(pc_gpu_setup, debugfs)
+allow pc_gpu_setup debugfs:file w_file_perms;
+
+# pc-gles-probe asks Mesa for an OpenGL ES context on the panel's GPU.
+allow pc_gpu_setup gpu_device:dir r_dir_perms;
+allow pc_gpu_setup gpu_device:chr_file rw_file_perms;
+allow pc_gpu_setup same_process_hal_file:file { r_file_perms execute map };
+allow pc_gpu_setup self:process execmem;
+get_prop(pc_gpu_setup, vendor_mesa_prop)
+get_prop(pc_gpu_setup, pc_gpu_settings_prop)
+
+set_prop(pc_gpu_setup, vendor_pc_gpu_prop)
+set_prop(pc_gpu_setup, vendor_pc_dgpu_prop)
+set_prop(pc_gpu_setup, vendor_pc_opengles_prop)

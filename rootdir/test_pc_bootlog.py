@@ -39,7 +39,7 @@ class ServiceTest(unittest.TestCase):
 
     def test_rotates_then_logs_every_buffer_early(self):
         block = self.block("on post-fs-data")
-        rotate = block.index("exec - root root -- /system/bin/sh /vendor/bin/pc-bootlog.sh /metadata/pc-logs")
+        rotate = block.index("exec - root root -- /vendor/bin/pc-bootlog.sh /metadata/pc-logs")
         self.assertLess(rotate, block.index("start pc_bootlog"))
 
     def test_logcat_writes_into_boot_1_with_a_size_cap(self):

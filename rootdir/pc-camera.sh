@@ -18,6 +18,6 @@ is_portrait_panel() {
 }
 
 is_portrait_panel || exit 0
-mount -o bind /vendor/etc/external_camera_config_portrait_panel.xml /vendor/etc/external_camera_config.xml &&
+/vendor/bin/pc-bind.sh /vendor/etc/external_camera_config_portrait_panel.xml /vendor/etc/external_camera_config.xml &&
     log "webcam orientation 90 (portrait-native panel)" ||
     log "could not set the webcam orientation"

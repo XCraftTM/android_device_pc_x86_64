@@ -1,0 +1,17 @@
+# pc-bootlog.sh (rootdir/): turns the boot log folders in /metadata/pc-logs over (boot-1 is this boot), keeps the
+# pstore records and the ACPI tables of the boot, and leaves the folders readable by Diagnostics. logcat writes into
+# them from pc_logsave (sepolicy/private).
+type pc_bootlog_setup, domain;
+type pc_bootlog_setup_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(pc_bootlog_setup)
+
+allow pc_bootlog_setup { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec }:file rx_file_perms;
+allow pc_bootlog_setup self:capability { chown fowner dac_override };
+allow pc_bootlog_setup proc_random:file r_file_perms;
+allow pc_bootlog_setup metadata_file:dir rw_dir_perms;
+type_transition pc_bootlog_setup metadata_file:dir pc_logs_metadata_file "pc-logs";
+allow pc_bootlog_setup pc_logs_metadata_file:dir create_dir_perms;
+allow pc_bootlog_setup pc_logs_metadata_file:file create_file_perms;
+r_dir_file(pc_bootlog_setup, pstorefs)
+# Not covered: the copy of /sys/firmware/acpi/tables. Their type (sysfs_firmware_acpi_tables) is private to the
+# platform policy, so a vendor domain cannot be given it; that copy has to move to pc_logsave (sepolicy/private).

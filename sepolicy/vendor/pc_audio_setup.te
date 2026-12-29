@@ -1,0 +1,26 @@
+# pc-audio.sh (rootdir/): the analog card as card 0, the codecs' levels and power saving, the PCMs of the built-in
+# microphone, speakers and headset jack for the audio HAL, and a watcher (inotifyd on /dev/snd) that restarts the
+# audio HAL when a USB microphone comes or goes.
+type pc_audio_setup, domain;
+type pc_audio_setup_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(pc_audio_setup)
+
+allow pc_audio_setup { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec }:file rx_file_perms;
+allow pc_audio_setup vendor_file:file rx_file_perms;
+allow pc_audio_setup kmsg_device:chr_file w_file_perms;
+
+allow pc_audio_setup self:capability sys_module;
+allow pc_audio_setup vendor_file:system module_load;
+
+# /proc/asound and /sys/class/sound, /sys/bus/hdaudio, the snd_hda_intel parameters.
+r_dir_file(pc_audio_setup, proc_asound)
+r_dir_file(pc_audio_setup, sysfs)
+allow pc_audio_setup sysfs:file w_file_perms;
+# /dev/snd: the mixer controls (levels) and the watch for USB cards.
+allow pc_audio_setup audio_device:dir { r_dir_perms watch };
+allow pc_audio_setup audio_device:chr_file rw_file_perms;
+
+set_prop(pc_audio_setup, vendor_pc_audio_prop)
+get_prop(pc_audio_setup, vendor_pc_tuning_prop)
+# ctl.restart of vendor.audio-hal-aidl when the microphones change.
+set_prop(pc_audio_setup, ctl_vendor_pc_audio_hal_prop)

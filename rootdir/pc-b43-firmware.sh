@@ -278,7 +278,7 @@ cut_file() {
 
 # One try. 0 when the complete set is in the store.
 fetch() {
-    work=$(mktemp -d /data/local/tmp/b43fw.XXXXXX) || { note "cannot make a work folder in /data/local/tmp"; return 1; }
+    work=$(mktemp -d /data/vendor/pc-firmware-tmp/b43fw.XXXXXX) || { note "cannot make a work folder in /data/vendor/pc-firmware-tmp"; return 1; }
     note "downloading $URL"
     curl -sSL --capath "$CACERTS" --connect-timeout 20 --max-time 900 -f -o "$work/firmware.tar.bz2" "$URL" 2> "$work/curl.err"
     code=$?
@@ -323,7 +323,7 @@ download() {
 bind_store() {
     is_bound && return 0
     [ -d "$target" ] || { note "$target is missing from this image, nothing to bind over"; return 1; }
-    mount -o bind,ro "$store" "$target" || { note "cannot bind $store"; return 1; }
+    /vendor/bin/pc-bind.sh "$store" "$target" || { note "cannot bind $store"; return 1; }
     note "firmware bound over $target"
 }
 

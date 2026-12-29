@@ -7,6 +7,18 @@
 
 log() { echo "pc-audio: $*" > /dev/kmsg; }
 
+# Restarts the audio HAL. Vendor policy may name ctl.stop and ctl.start of a vendor. service but not ctl.restart
+# (system/sepolicy's vendor property namespace), so this stops it, waits until init says stopped and starts it.
+restart_audio_hal() {
+    setprop ctl.stop vendor.audio-hal-aidl
+    tries=0
+    while [ "$(getprop init.svc.vendor.audio-hal-aidl)" != stopped ] && [ $tries -lt 50 ]; do
+        tries=$((tries + 1))
+        sleep 0.1
+    done
+    setprop ctl.start vendor.audio-hal-aidl
+}
+
 # Logs the lines read from stdin after the words $*, joined in records under 1 KB: /dev/kmsg refuses a longer
 # write, and the line with card 0's levels (about 60 controls) never made it to the log (#431).
 log_joined() {
@@ -500,7 +512,7 @@ follow_sound_cards() {
         [ -n "$mic" ] || continue
         [ "$(getprop init.svc.vendor.audio-hal-aidl)" = running ] || continue
         log "new microphone: the audio HAL starts again"
-        setprop ctl.restart vendor.audio-hal-aidl
+        restart_audio_hal
     done
 }
 
@@ -543,7 +555,7 @@ if [ "$card" != 0 ]; then
     move_to_card0 "$card"
     wait_for_cards
     # The HAL keeps a card it failed to open: start it again (audioserver follows).
-    [ "$(getprop init.svc.vendor.audio-hal-aidl)" = running ] && setprop ctl.restart vendor.audio-hal-aidl
+    [ "$(getprop init.svc.vendor.audio-hal-aidl)" = running ] && restart_audio_hal
 fi
 restore_power_save
 publish_mic

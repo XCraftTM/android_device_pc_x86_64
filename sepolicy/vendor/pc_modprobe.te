@@ -1,0 +1,14 @@
+# pc-modprobe.sh (rootdir/): the kernel's module loader (/proc/sys/kernel/modprobe, init.pc.rc), for drivers that
+# load helpers by name (iwlwifi's iwlmvm, HD Audio's codec drivers). The kernel starts it as a usermode helper, in
+# the kernel's domain, and it runs here. The kernel's exception to run a vendor file is in sepolicy/private.
+type pc_modprobe, domain;
+type pc_modprobe_exec, exec_type, vendor_file_type, file_type;
+domain_auto_trans(kernel, pc_modprobe_exec, pc_modprobe)
+
+allow pc_modprobe { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec }:file rx_file_perms;
+allow pc_modprobe self:capability sys_module;
+allow pc_modprobe vendor_file:dir r_dir_perms;
+allow pc_modprobe vendor_file:file r_file_perms;
+allow pc_modprobe vendor_file:system module_load;
+# pc-init's list of the modules this PC may load by name.
+allow pc_modprobe pc_runtime_dev_file:file r_file_perms;

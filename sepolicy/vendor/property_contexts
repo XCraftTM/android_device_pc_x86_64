@@ -114,3 +114,33 @@ vendor.pc.battery.count u:object_r:vendor_pc_battery_prop:s0 exact int
 vendor.pc.battery.generation u:object_r:vendor_pc_battery_prop:s0 exact string
 vendor.pc.battery.timestamp u:object_r:vendor_pc_battery_prop:s0 exact string
 vendor.pc.battery.pack. u:object_r:vendor_pc_battery_prop:s0 prefix string
+
+# Set by pc-hypervisor.sh when this PC is itself a VM; init.pc.rc keeps the screen on then.
+vendor.pc.guest u:object_r:vendor_pc_kvm_prop:s0 exact bool
+# Set by pc-wifi-features.sh (wifi/): whether a radio can do Wi-Fi Direct, Passpoint's action frames and Wi-Fi Aware.
+# Settings reads vendor.pc.wifi.p2p to show the Wi-Fi Direct switch.
+vendor.pc.wifi.p2p u:object_r:vendor_pc_wifi_prop:s0 exact bool
+vendor.pc.wifi.passpoint u:object_r:vendor_pc_wifi_prop:s0 exact bool
+vendor.pc.wifi.nan u:object_r:vendor_pc_wifi_prop:s0 exact bool
+# Set by hand: 0 turns the sensors HAL's IIO buffer off (sysfs files instead).
+persist.vendor.pc.sensors.iio_buffer u:object_r:vendor_pc_sensors_prop:s0 exact bool
+# Set by hand as root (vendor_pc_tuning_prop, property.te).
+persist.vendor.pc.tcp_bbr u:object_r:vendor_pc_tuning_prop:s0 exact string
+persist.vendor.pc.mem_sleep u:object_r:vendor_pc_tuning_prop:s0 exact string
+persist.vendor.pc.audio.period_count u:object_r:vendor_pc_tuning_prop:s0 exact string
+persist.vendor.pc.audio.period_size_multiplier u:object_r:vendor_pc_tuning_prop:s0 exact string
+persist.vendor.pc.btfw.download u:object_r:vendor_pc_tuning_prop:s0 exact string
+persist.vendor.pc.touchfw.download u:object_r:vendor_pc_tuning_prop:s0 exact string
+persist.vendor.pc.ishfw.download u:object_r:vendor_pc_tuning_prop:s0 exact string
+persist.vendor.pc.b43fw.download u:object_r:vendor_pc_tuning_prop:s0 exact string
+# Bind requests for init (pc-bind.sh, rootdir/pc-bind.rc).
+vendor.pc.bind.src u:object_r:vendor_pc_bind_prop:s0 exact string
+vendor.pc.bind.dst u:object_r:vendor_pc_bind_prop:s0 exact string
+vendor.pc.bind.done u:object_r:vendor_pc_bind_prop:s0 exact string
+# pc-audio.sh restarts the audio HAL when the microphones change (stop, then start: vendor policy may only name
+# ctl.start$vendor. and ctl.stop$vendor., not ctl.restart).
+ctl.stop$vendor.audio-hal-aidl u:object_r:ctl_vendor_pc_audio_hal_prop:s0
+ctl.start$vendor.audio-hal-aidl u:object_r:ctl_vendor_pc_audio_hal_prop:s0
+# pc-wakeup.sh starts and stops the sleep trace's clock watcher (init.pc.rc).
+ctl.start$vendor.pc_pm_trace_clock u:object_r:ctl_vendor_pc_wakeup_prop:s0
+ctl.stop$vendor.pc_pm_trace_clock u:object_r:ctl_vendor_pc_wakeup_prop:s0

@@ -104,7 +104,7 @@ download() {
 # firmware (its loader asked for the file before it was there). An ISH not on its driver yet is left to its own probe.
 install() {
     if ! is_bound "$1"; then
-        mount -o bind,ro "$store/$1" "$target/$1" || { note "cannot bind $1"; return 1; }
+        /vendor/bin/pc-bind.sh "$store/$1" "$target/$1" || { note "cannot bind $1"; return 1; }
         note "$1 bound ($mode)"
     fi
     marker=/dev/pc-ish-firmware-done

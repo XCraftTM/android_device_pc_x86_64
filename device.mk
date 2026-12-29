@@ -123,6 +123,7 @@ PRODUCT_COPY_FILES += \
     device/pc/pc_x86_64/rootdir/init.pc.tuning.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.pc.tuning.rc \
     device/pc/pc_x86_64/rootdir/ueventd.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc \
     device/pc/pc_x86_64/rootdir/pc-modprobe.sh:$(TARGET_COPY_OUT_VENDOR)/bin/pc-modprobe.sh \
+    device/pc/pc_x86_64/rootdir/pc-bind.sh:$(TARGET_COPY_OUT_VENDOR)/bin/pc-bind.sh \
     device/pc/pc_x86_64/rootdir/pc-drivers.sh:$(TARGET_COPY_OUT_VENDOR)/bin/pc-drivers.sh \
     device/pc/pc_x86_64/rootdir/pc-gpu-power.sh:$(TARGET_COPY_OUT_VENDOR)/bin/pc-gpu-power.sh \
     device/pc/pc_x86_64/rootdir/pc-gpu-clock.sh:$(TARGET_COPY_OUT_VENDOR)/bin/pc-gpu-clock.sh \
@@ -144,6 +145,10 @@ PRODUCT_COPY_FILES += \
 # Settings > System > KernelSU: init keeps /metadata/pc-ksu.off for pc-init (a system rc file, its commands run as init).
 PRODUCT_COPY_FILES += \
     device/pc/pc_x86_64/rootdir/pc-ksu.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/pc-ksu.rc
+# Binds over /vendor files that the boot scripts ask for (pc-bind.sh): under SELinux only init may mount there, and
+# commands of /vendor's .rc files run as vendor_init, hence a system_ext file.
+PRODUCT_COPY_FILES += \
+    device/pc/pc_x86_64/rootdir/pc-bind.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/pc-bind.rc
 
 # Settings > System > Graphics, NVK for NVIDIA cards older than Turing and hasvk for Intel Gen7: init keeps
 # /metadata/pc-nvk-older and /metadata/pc-hasvk-gen7 for pc-drivers.sh, which reads it before /data may be decrypted (a system rc file, as pc-ksu.rc).

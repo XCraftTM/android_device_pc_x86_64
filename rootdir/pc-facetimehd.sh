@@ -29,7 +29,7 @@ if [ ! -f "$store/firmware.bin" ]; then
     exit 0
 fi
 setprop vendor.pc.facetimehd.state installed
-is_bound || mount -o bind,ro "$store" "$target" || { log "cannot bind $store"; exit 1; }
+is_bound || /vendor/bin/pc-bind.sh "$store" "$target" || { log "cannot bind $store"; exit 1; }
 /system/bin/modprobe -d $modules facetimehd || { log "cannot load facetimehd"; exit 1; }
 # A start-up that failed before the firmware arrived left the camera without a driver: bind it again.
 for dev in /sys/bus/pci/devices/*; do

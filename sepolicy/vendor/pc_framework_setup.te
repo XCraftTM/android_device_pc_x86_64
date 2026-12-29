@@ -1,0 +1,36 @@
+# The boot-time fixes that go through the framework's own commands (rootdir/): pc-tablet.sh (lock and refresh rate
+# defaults for tablets and convertibles, settings), pc-headless-apps.sh (the Play Store back in user 0, am and pm),
+# pc-google-services-data.sh (Google's data cleared when the google-apps add-on goes away, pm clear and the chimera
+# folders) and pc-clock-data.sh (the Clock's alarms database when the add-on comes or goes, #409).
+# They live in /vendor/bin with the other scripts but read hardware facts in plain sysfs (DMI, i8042, the data disk),
+# which core domains may not read, and call /system programs and system_server, which vendor domains may not. This
+# PC ships /system and /vendor as one image, so the domain carries the two Treble exceptions instead of being split.
+type pc_framework_setup, domain;
+type pc_framework_setup_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(pc_framework_setup)
+typeattribute pc_framework_setup vendor_executes_system_violators;
+typeattribute pc_framework_setup data_between_core_and_vendor_violators;
+# The apps' folders carry the user's MLS categories.
+typeattribute pc_framework_setup mlstrustedsubject;
+
+allow pc_framework_setup { shell_exec toolbox_exec vendor_shell_exec vendor_toolbox_exec system_file }:file rx_file_perms;
+allow pc_framework_setup kmsg_device:chr_file w_file_perms;
+r_dir_file(pc_framework_setup, sysfs)
+
+# settings, am, pm and cmd: binder calls to system_server, which writes the answers to our pipe.
+binder_use(pc_framework_setup)
+allow pc_framework_setup { settings_service activity_service package_service user_service }:service_manager find;
+allow system_server pc_framework_setup:fd use;
+allow system_server pc_framework_setup:fifo_file { write getattr };
+
+# The users (/data/system/users/<id>, /data/user_de/<id>) and the two apps' data to clear.
+allow pc_framework_setup { system_data_root_file system_data_file }:dir r_dir_perms;
+allow pc_framework_setup { app_data_file privapp_data_file }:dir { r_dir_perms rmdir remove_name write };
+allow pc_framework_setup { app_data_file privapp_data_file }:{ file lnk_file } { getattr unlink };
+allow pc_framework_setup self:capability { dac_override dac_read_search fowner };
+# /data/apex/active: whether Google's gmssystem APEX is still there.
+allow pc_framework_setup apex_data_file:dir r_dir_perms;
+# The add-on state between boots (/data/vendor/pc-addons, init.pc.rc).
+allow pc_framework_setup vendor_data_file:dir create_dir_perms;
+allow pc_framework_setup vendor_data_file:file create_file_perms;
+get_prop(pc_framework_setup, vendor_pc_tuning_prop)

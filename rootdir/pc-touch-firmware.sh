@@ -160,7 +160,7 @@ download() {
 
 # Binds the stored file over the placeholder, then binds silead_ts to the touchscreen again, once per boot.
 install() {
-    is_bound || mount -o bind,ro "$store/$NAME" "$target/$NAME" || { note "cannot bind it"; return 1; }
+    is_bound || /vendor/bin/pc-bind.sh "$store/$NAME" "$target/$NAME" || { note "cannot bind it"; return 1; }
     marker=/dev/pc-touch-firmware-done
     [ -e "$marker" ] && return 0
     [ -d "/sys/bus/i2c/devices/$DEVICE" ] || return 0
